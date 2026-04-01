@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIT Vellore — Admin Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffffde;
+  --surface: #f5f6fa;
+  --surface2: #eef1f7;
+  --border: #dcdfe6;
+  --text: #111827;
+  --muted: #6b7280;
+
+  --vit-blue: #3b82f6;
+  --vit-gold: #f59e0b;
+  --vit-dark-blue: #003087;
+
+  --low: #22c55e;
+  --low-bg: rgba(34,197,94,0.1);
+  --mod: #f97316;
+  --mod-bg: rgba(249,115,22,0.1);
+  --high: #ef4444;
+  --high-bg: rgba(239,68,68,0.1);
+}  
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    height: 60px;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    flex: 1;
+  }
+
+  .admin-badge {
+    background: var(--vit-gold);
+    color: #000;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.1em;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .nav-right strong { color: var(--text); }
+
+  .btn-logout {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .btn-logout:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 12px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 12px 4px;
+    margin-top: 8px;
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .sidebar-link:hover { background: var(--surface2); color: var(--text); }
+  .sidebar-link.active { background: rgba(59,130,246,0.15); color: var(--vit-blue); }
+
+  /* ── MAIN ── */
+  .main-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 28px 60px;
+  }
+
+  /* ── SECTIONS ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .sec-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .sec-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  /* ── STATS GRID ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stat-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stat-icon {
+    width: 38px; height: 38px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+  }
+
+  .stat-icon.blue   { background: rgba(59,130,246,0.15); }
+  .stat-icon.green  { background: rgba(34,197,94,0.12); }
+  .stat-icon.amber  { background: rgba(245,158,11,0.12); }
+  .stat-icon.red    { background: rgba(239,68,68,0.12); }
+
+  .stat-trend {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--low);
+  }
+
+  .stat-trend.down { color: var(--high); }
+
+  .stat-num {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+  }
+
+  .stat-lbl {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* ── TABLE ── */
+  .admin-table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .table-title {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .table-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    background: var(--surface2);
+    padding: 10px 20px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: var(--surface2); }
+
+  td {
+    padding: 12px 20px;
+    font-size: 14px;
+    vertical-align: middle;
+  }
+
+  .td-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+  }
+
+  .chip {
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 9px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .chip.low      { background: var(--low-bg);  color: var(--low);  border: 1px solid rgba(34,197,94,0.25); }
+  .chip.moderate { background: var(--mod-bg);  color: var(--mod);  border: 1px solid rgba(249,115,22,0.25); }
+  .chip.high     { background: var(--high-bg); color: var(--high); border: 1px solid rgba(239,68,68,0.25); }
+
+  .progress-bar {
+    width: 120px;
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+
+  .progress-fill.low      { background: var(--low); }
+  .progress-fill.moderate { background: var(--mod); }
+  .progress-fill.high     { background: var(--high); }
+
+  /* Buttons */
+  .btn-sm {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: opacity 0.15s;
+  }
+
+  .btn-sm:hover { opacity: 0.8; }
+  .btn-blue   { background: rgba(59,130,246,0.15); color: var(--vit-blue); border-color: rgba(59,130,246,0.25); }
+  .btn-red    { background: rgba(239,68,68,0.12);  color: var(--high);     border-color: rgba(239,68,68,0.25); }
+  .btn-green  { background: rgba(34,197,94,0.12);  color: var(--low);      border-color: rgba(34,197,94,0.25); }
+  .btn-amber  { background: rgba(245,158,11,0.12); color: var(--vit-gold); border-color: rgba(245,158,11,0.25); }
+
+  .btn-primary {
+    background: var(--vit-blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-primary:hover { opacity: 0.85; }
+
+  /* ── MANAGE: EDIT FORM ── */
+  .edit-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: none;
+    animation: slideIn 0.3s ease;
+  }
+
+  .edit-panel.open { display: block; }
+
+  @keyframes slideIn {
+    from { opacity:0; transform: translateY(8px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .edit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .field-input, .field-select {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field-input:focus, .field-select:focus { border-color: var(--vit-blue); }
+
+  .field-select option { background: var(--surface2); }
+
+  .edit-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* ── ANNOUNCEMENTS ── */
+  .announcement-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ann-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    animation: cardIn 0.3s ease;
+  }
+
+  @keyframes cardIn {
+    from { opacity:0; transform: translateY(6px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .ann-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .ann-dot.info    { background: var(--vit-blue); }
+  .ann-dot.warning { background: var(--vit-gold); }
+  .ann-dot.alert   { background: var(--high); }
+
+  .ann-body { flex: 1; }
+
+  .ann-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 3px;
+  }
+
+  .ann-text {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .ann-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .ann-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    transition: color 0.15s;
+  }
+
+  .ann-del:hover { color: var(--high); }
+
+  /* Announcement form */
+  .ann-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .ann-form .field-group:first-child { grid-column: 1 / -1; }
+
+  textarea.field-input {
+    resize: vertical;
+    min-height: 64px;
+    grid-column: 1 / -1;
+  }
+
+  /* ── LOGS ── */
+  .log-entry {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .log-time  { color: var(--muted); min-width: 70px; }
+  .log-tag   { padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+  .log-tag.update { background: rgba(59,130,246,0.15); color: var(--vit-blue); }
+  .log-tag.alert  { background: rgba(239,68,68,0.15);  color: var(--high); }
+  .log-tag.ok     { background: rgba(34,197,94,0.1);   color: var(--low); }
+  .log-msg   { color: var(--text); flex: 1; }
+
+  /* ── CHART MINI ── */
+  .overview-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+
+  .chart-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .mini-bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mini-bar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .mini-bar-name {
+    min-width: 100px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mini-bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+
+  .mini-bar-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--vit-blue);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 13px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    .sidebar   { display: none; }
+    .ann-form  { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    🏛️ VIT Vellore · <span style="color:var(--muted)">Admin Portal</span>
+    <span class="admin-badge">ADMIN</span>
+  </div>
+  <div class="nav-right">
+    <span>Logged in as <strong id="nav-user">Admin</strong></span>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Navigation</div>
+    <button class="sidebar-link active" onclick="gotoSection('dashboard', this)">📊 Dashboard</button>
+    <button class="sidebar-link" onclick="gotoSection('manage', this)">⚙️ Manage Cafeterias</button>
+    <button class="sidebar-link" onclick="gotoSection('announcements', this)">📢 Announcements</button>
+    <button class="sidebar-link" onclick="gotoSection('logs', this)">🗒️ Activity Logs</button>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="sec-dashboard">
+      <div class="sec-title">Dashboard Overview</div>
+      <div class="sec-sub">Live crowd data for all VIT Vellore cafeterias · <span id="dash-time"></span></div>
+
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon blue">🏢</div>
+            <span class="stat-trend">7 total</span>
+          </div>
+          <div class="stat-num" id="st-total">7</div>
+          <div class="stat-lbl">Cafeterias Online</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon green">✅</div>
+            <span class="stat-trend" id="st-low-trend"></span>
+          </div>
+          <div class="stat-num" id="st-low">—</div>
+          <div class="stat-lbl">Low Crowd</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon amber">⚠️</div>
+            <span class="stat-trend" id="st-mod-trend"></span>
+          </div>
+          <div class="stat-num" id="st-mod">—</div>
+          <div class="stat-lbl">Moderate Crowd</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-icon red">🔴</div>
+            <span class="stat-trend down" id="st-high-trend"></span>
+          </div>
+          <div class="stat-num" id="st-high">—</div>
+          <div class="stat-lbl">High Crowd — Action Needed</div>
+        </div>
+      </div>
+
+      <div class="overview-charts" id="overview-charts"></div>
+
+      <div class="admin-table-wrap">
+        <div class="table-header">
+          <div class="table-title">All Cafeterias — Live Status</div>
+          <div class="table-actions">
+            <button class="btn-sm btn-green" onclick="doRefresh()">↻ Refresh All</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Cafeteria</th>
+              <th>Status</th>
+              <th>Crowd %</th>
+              <th>Occupancy</th>
+              <th>Wait Time</th>
+              <th>Rating</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="dash-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MANAGE -->
+    <div class="section" id="sec-manage">
+      <div class="sec-title">Manage Cafeterias</div>
+      <div class="sec-sub">Update crowd levels, status, and cafeteria details manually</div>
+
+      <div class="edit-panel" id="edit-panel">
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px;">Edit Cafeteria — <span id="edit-name"></span></div>
+        <div style="font-size:12px;color:var(--muted);">Override crowd data manually</div>
+        <div class="edit-grid">
+          <div class="field-group">
+            <div class="field-label">Crowd Percentage (%)</div>
+            <input class="field-input" type="number" id="edit-pct" min="0" max="100">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Status Override</div>
+            <select class="field-select" id="edit-status">
+              <option value="auto">Auto (from %)</option>
+              <option value="low">Low</option>
+              <option value="moderate">Moderate</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Wait Time</div>
+            <input class="field-input" type="text" id="edit-wait" placeholder="e.g. 5–10 min">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Capacity</div>
+            <input class="field-input" type="number" id="edit-cap" min="10">
+          </div>
+        </div>
+        <div class="edit-actions">
+          <button class="btn-primary" onclick="saveEdit()">Save Changes</button>
+          <button class="btn-sm btn-red" onclick="closeEdit()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <div class="table-header">
+          <div class="table-title">Cafeteria Management</div>
+          <div class="table-actions">
+            <button class="btn-sm btn-green" onclick="doRefresh()">↻ Refresh</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Cafeteria</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Crowd</th>
+              <th>Capacity</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="manage-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANNOUNCEMENTS -->
+    <div class="section" id="sec-announcements">
+      <div class="sec-title">Announcements</div>
+      <div class="sec-sub">Post notices visible to all students in the student portal</div>
+
+      <div class="ann-form">
+        <div class="field-group">
+          <div class="field-label">Title</div>
+          <input class="field-input" type="text" id="ann-title-input" placeholder="e.g. Maintenance Closure">
+        </div>
+        <div class="field-group">
+          <div class="field-label">Type</div>
+          <select class="field-select" id="ann-type-input">
+            <option value="info">ℹ Info</option>
+            <option value="warning">⚠️ Warning</option>
+            <option value="alert">🔴 Alert</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Cafeteria</div>
+          <select class="field-select" id="ann-cafe-input">
+            <option value="All">All Cafeterias</option>
+            <option>Main Cafeteria</option>
+            <option>Tech Canteen</option>
+            <option>SJT Food Court</option>
+            <option>Residency Mess</option>
+            <option>SMV Snack Corner</option>
+            <option>CDMM Dining Hall</option>
+            <option>Anna Canteen</option>
+          </select>
+        </div>
+        <div class="field-group" style="grid-column:1/-1">
+          <div class="field-label">Message</div>
+          <textarea class="field-input" id="ann-msg-input" placeholder="Write announcement message..."></textarea>
+        </div>
+        <div style="grid-column:1/-1">
+          <button class="btn-primary" onclick="postAnnouncement()">📢 Post Announcement</button>
+        </div>
+      </div>
+
+      <div class="announcement-list" id="ann-list"></div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="section" id="sec-logs">
+      <div class="sec-title">Activity Logs</div>
+      <div class="sec-sub">System events and admin actions</div>
+
+      <div class="admin-table-wrap">
+        <div class="table-header">
+          <div class="table-title">Recent Activity</div>
+          <div class="table-actions">
+            <button class="btn-sm btn-red" onclick="clearLogs()">Clear Logs</button>
+          </div>
+        </div>
+        <div id="logs-container"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Auth ──
+  if (sessionStorage.getItem('vit_role') !== 'admin') window.location.href = 'index.html';
+  document.getElementById('nav-user').textContent = sessionStorage.getItem('vit_user') || 'Admin';
+  function logout() { sessionStorage.clear(); window.location.href = 'index.html'; }
+
+  // ── Data ──
+  const cafeterias = [
+    { id:1, name:"Main Cafeteria",   loc:"GDN Block, G/F",        icon:"🍽️", cap:300, close:"9 PM" },
+    { id:2, name:"Tech Canteen",      loc:"TT Block, 1st Floor",   icon:"☕", cap:120, close:"8 PM" },
+    { id:3, name:"SJT Food Court",    loc:"SJT Block, 2nd Floor",  icon:"🥗", cap:250, close:"9 PM" },
+    { id:4, name:"Residency Mess",    loc:"A-Block Hostel",        icon:"🍛", cap:400, close:"10 PM"},
+    { id:5, name:"SMV Snack Corner",  loc:"SMV Block, Basement",   icon:"🥪", cap:80,  close:"7 PM" },
+    { id:6, name:"CDMM Dining Hall",  loc:"CDMM Block, 1st Floor", icon:"🍜", cap:180, close:"9 PM" },
+    { id:7, name:"Anna Canteen",      loc:"Anna Auditorium, G/F",  icon:"🌾", cap:220, close:"8 PM" },
+  ];
+
+  let state = {};
+  let editingId = null;
+  let logs = [];
+  let announcements = [
+    { id:1, title:"Welcome to VIT Vellore Cafeteria System", text:"All cafeterias are now tracked in real-time. Check the student portal for live crowd updates.", type:"info", cafe:"All", time: new Date().toLocaleTimeString() }
+  ];
+
+  function getStatus(pct) {
+    return pct < 40 ? 'low' : pct < 72 ? 'moderate' : 'high';
+  }
+
+  function randomize() {
+    cafeterias.forEach(c => {
+      if (state[c.id] && state[c.id].overridden) return;
+      const pct = Math.floor(Math.random() * 100);
+      const status = getStatus(pct);
+      state[c.id] = {
+        pct, status,
+        current: Math.floor(pct / 100 * c.cap),
+        wait: status==='low' ? '< 2 min' : status==='moderate' ? '5–10 min' : '15–25 min',
+        rating: (3.5 + Math.random() * 1.5).toFixed(1),
+        overridden: false
+      };
+    });
+    addLog('update', 'Crowd data refreshed from sensors');
+  }
+
+  function addLog(type, msg) {
+    const t = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    logs.unshift({ type, msg, time: t });
+    if (logs.length > 50) logs.pop();
+  }
+
+  // ── Navigation ──
+  function gotoSection(name, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + name).classList.add('active');
+    document.querySelectorAll('.sidebar-link').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    if (name === 'dashboard')     renderDashboard();
+    if (name === 'manage')        renderManage();
+    if (name === 'announcements') renderAnnouncements();
+    if (name === 'logs')          renderLogs();
+  }
+
+  // ── Dashboard ──
+  function renderDashboard() {
+    const vals = Object.values(state);
+    const low  = vals.filter(v => v.status === 'low').length;
+    const mod  = vals.filter(v => v.status === 'moderate').length;
+    const high = vals.filter(v => v.status === 'high').length;
+
+    document.getElementById('st-low').textContent  = low;
+    document.getElementById('st-mod').textContent  = mod;
+    document.getElementById('st-high').textContent = high;
+
+    // time
+    document.getElementById('dash-time').textContent = new Date().toLocaleTimeString();
+
+    // mini charts
+    const charts = document.getElementById('overview-charts');
+    charts.innerHTML = `
+      <div class="chart-card">
+        <div class="chart-title">Crowd Level by Cafeteria</div>
+        <div class="mini-bar-row" id="mini-bars"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Status Distribution</div>
+        <div style="display:flex;flex-direction:column;gap:12px;padding-top:4px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:12px;height:12px;border-radius:3px;background:var(--low);flex-shrink:0"></div>
+            <div style="flex:1;font-size:13px;font-weight:600;">Low Crowd</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--low);">${low} cafeterias</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:12px;height:12px;border-radius:3px;background:var(--mod);flex-shrink:0"></div>
+            <div style="flex:1;font-size:13px;font-weight:600;">Moderate</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mod);">${mod} cafeterias</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:12px;height:12px;border-radius:3px;background:var(--high);flex-shrink:0"></div>
+            <div style="flex:1;font-size:13px;font-weight:600;">High Crowd</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--high);">${high} cafeterias</div>
+          </div>
+          <div style="margin-top:4px;height:8px;border-radius:4px;overflow:hidden;display:flex;">
+            <div style="width:${(low/7)*100}%;background:var(--low);"></div>
+            <div style="width:${(mod/7)*100}%;background:var(--mod);"></div>
+            <div style="width:${(high/7)*100}%;background:var(--high);"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // mini bars
+    const mb = document.getElementById('mini-bars');
+    cafeterias.forEach(c => {
+      const s = state[c.id];
+      const colorMap = { low: 'var(--low)', moderate: 'var(--mod)', high: 'var(--high)' };
+      const div = document.createElement('div');
+      div.className = 'mini-bar-item';
+      div.innerHTML = `
+        <div class="mini-bar-name">${c.icon} ${c.name}</div>
+        <div class="mini-bar-track">
+          <div class="mini-bar-fill" style="width:${s.pct}%;background:${colorMap[s.status]}"></div>
+        </div>
+        <div class="mini-bar-pct">${s.pct}%</div>
+      `;
+      mb.appendChild(div);
+    });
+
+    // table
+    const tbody = document.getElementById('dash-tbody');
+    tbody.innerHTML = '';
+    cafeterias.forEach(c => {
+      const s = state[c.id];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><div class="td-name">${c.icon} ${c.name}</div></td>
+        <td><span class="chip ${s.status}">${s.status.toUpperCase()}</span></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="progress-bar"><div class="progress-fill ${s.status}" style="width:${s.pct}%"></div></div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:12px;">${s.pct}%</span>
+          </div>
+        </td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:12px;">${s.current}/${c.cap}</td>
+        <td style="font-size:13px;">${s.wait}</td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:12px;">${s.rating} ★</td>
+        <td><button class="btn-sm btn-blue" onclick="gotoSection('manage',null);openEdit(${c.id})">Edit</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ── Manage ──
+  function renderManage() {
+    const tbody = document.getElementById('manage-tbody');
+    tbody.innerHTML = '';
+    cafeterias.forEach(c => {
+      const s = state[c.id];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><div class="td-name">${c.icon} ${c.name} ${s.overridden ? '<span style="font-size:10px;color:var(--vit-gold);font-weight:700;margin-left:4px;">MANUAL</span>' : ''}</div></td>
+        <td style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;">${c.loc}</td>
+        <td><span class="chip ${s.status}">${s.status.toUpperCase()}</span></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="progress-bar"><div class="progress-fill ${s.status}" style="width:${s.pct}%"></div></div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:12px;">${s.pct}%</span>
+          </div>
+        </td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:12px;">${c.cap}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm btn-blue"  onclick="openEdit(${c.id})">✏️ Edit</button>
+          <button class="btn-sm btn-amber" onclick="resetCafe(${c.id})">↺ Reset</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function openEdit(id) {
+    editingId = id;
+    const c = cafeterias.find(x => x.id === id);
+    const s = state[id];
+    document.getElementById('edit-name').textContent = c.name;
+    document.getElementById('edit-pct').value    = s.pct;
+    document.getElementById('edit-status').value = s.overridden ? s.status : 'auto';
+    document.getElementById('edit-wait').value   = s.wait;
+    document.getElementById('edit-cap').value    = c.cap;
+    document.getElementById('edit-panel').classList.add('open');
+    document.getElementById('edit-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function saveEdit() {
+    const c = cafeterias.find(x => x.id === editingId);
+    const pct    = parseInt(document.getElementById('edit-pct').value) || 0;
+    const st     = document.getElementById('edit-status').value;
+    const wait   = document.getElementById('edit-wait').value;
+    const cap    = parseInt(document.getElementById('edit-cap').value) || c.cap;
+    c.cap = cap;
+    const status = st === 'auto' ? getStatus(pct) : st;
+    state[editingId] = { pct, status, current: Math.floor(pct/100*cap), wait, rating: state[editingId].rating, overridden: st !== 'auto' };
+    addLog('update', `Admin manually updated "${c.name}" → ${status.toUpperCase()} (${pct}%)`);
+    closeEdit();
+    renderManage();
+    showToast(`✅ ${c.name} updated successfully`);
+  }
+
+  function closeEdit() {
+    editingId = null;
+    document.getElementById('edit-panel').classList.remove('open');
+  }
+
+  function resetCafe(id) {
+    const c = cafeterias.find(x => x.id === id);
+    const pct = Math.floor(Math.random() * 100);
+    state[id] = { pct, status: getStatus(pct), current: Math.floor(pct/100*c.cap), wait: '—', rating: state[id].rating, overridden: false };
+    addLog('ok', `Crowd data reset for "${c.name}"`);
+    renderManage();
+    showToast(`↺ ${c.name} data reset`);
+  }
+
+  // ── Announcements ──
+  function postAnnouncement() {
+    const title = document.getElementById('ann-title-input').value.trim();
+    const text  = document.getElementById('ann-msg-input').value.trim();
+    const type  = document.getElementById('ann-type-input').value;
+    const cafe  = document.getElementById('ann-cafe-input').value;
+    if (!title || !text) { showToast('⚠️ Please fill in title and message'); return; }
+    announcements.unshift({ id: Date.now(), title, text, type, cafe, time: new Date().toLocaleTimeString() });
+    document.getElementById('ann-title-input').value = '';
+    document.getElementById('ann-msg-input').value   = '';
+    addLog('ok', `Announcement posted: "${title}"`);
+    renderAnnouncements();
+    showToast('📢 Announcement posted!');
+  }
+
+  function deleteAnn(id) {
+    announcements = announcements.filter(a => a.id !== id);
+    addLog('update', 'Announcement deleted');
+    renderAnnouncements();
+  }
+
+  function renderAnnouncements() {
+    const list = document.getElementById('ann-list');
+    list.innerHTML = '';
+    announcements.forEach(a => {
+      const div = document.createElement('div');
+      div.className = 'ann-card';
+      div.innerHTML = `
+        <div class="ann-dot ${a.type}"></div>
+        <div class="ann-body">
+          <div class="ann-title">${a.title} <span style="font-size:11px;color:var(--muted);font-weight:400;">[${a.cafe}]</span></div>
+          <div class="ann-text">${a.text}</div>
+          <div class="ann-meta">Posted at ${a.time}</div>
+        </div>
+        <button class="ann-del" onclick="deleteAnn(${a.id})">✕</button>
+      `;
+      list.appendChild(div);
+    });
+    if (!announcements.length) list.innerHTML = '<div style="padding:20px;color:var(--muted);font-size:14px;">No announcements yet.</div>';
+  }
+
+  // ── Logs ──
+  function renderLogs() {
+    const container = document.getElementById('logs-container');
+    container.innerHTML = '';
+    if (!logs.length) {
+      container.innerHTML = '<div style="padding:20px;color:var(--muted);font-size:14px;font-family:JetBrains Mono,monospace;">No activity yet.</div>';
+      return;
+    }
+    logs.forEach(l => {
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      div.innerHTML = `<span class="log-time">${l.time}</span><span class="log-tag ${l.type}">${l.type.toUpperCase()}</span><span class="log-msg">${l.msg}</span>`;
+      container.appendChild(div);
+    });
+  }
+
+  function clearLogs() { logs = []; renderLogs(); showToast('Logs cleared'); }
+
+  // ── Refresh ──
+  function doRefresh() {
+    cafeterias.forEach(c => { state[c.id].overridden = false; });
+    randomize();
+    renderDashboard();
+    showToast('↻ All data refreshed');
+  }
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ── Init ──
+  randomize();
+  renderDashboard();
+  setInterval(() => {
+    randomize();
+    if (document.getElementById('sec-dashboard').classList.contains('active')) renderDashboard();
+  }, 60000);
+</script>
+</body>
+</html>
